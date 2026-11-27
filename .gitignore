@@ -1,0 +1,9 @@
+node_modules/
+.wwebjs_auth/
+.wwebjs_cache/
+probe-report.json
+.env
+*.log
+*.webp
+*.ogg
+.DS_Store
