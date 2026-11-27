@@ -17,6 +17,16 @@ const { assertFfmpegReady } = require('./lib/media/ffmpeg');
 
 const COMMAND = '!a';
 
+// 'message_create' can fire more than once for the same message (notably in the
+// "Message yourself" chat), so remember which message ids were already handled.
+const handled = new Set();
+function alreadyHandled(id) {
+    if (handled.has(id)) return true;
+    handled.add(id);
+    if (handled.size > 500) handled.delete(handled.values().next().value);
+    return false;
+}
+
 const client = new Client({
     authStrategy: new LocalAuth({ dataPath: '.wwebjs_auth' }),
     puppeteer: { headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] }
@@ -27,8 +37,13 @@ client.on('ready', async () => console.log('Ready.', await assertFfmpegReady()))
 
 // 'message_create' also fires for messages you send yourself ("Message yourself" chat).
 client.on('message_create', async (msg) => {
-    console.log(`[msg] type=${msg.type} fromMe=${msg.fromMe} body=${JSON.stringify((msg.body || '').slice(0, 30))}`);
+    const id = msg.id._serialized;
+    console.log(`[msg] id=${id} type=${msg.type} fromMe=${msg.fromMe} body=${JSON.stringify((msg.body || '').slice(0, 30))}`);
     if (msg.type !== 'video' || (msg.body || '').trim().toLowerCase() !== COMMAND) return;
+    if (alreadyHandled(id)) {
+        console.log(`[msg] duplicate event for ${id}, ignored`);
+        return;
+    }
     console.log('[msg] !a video received, processing...');
 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sound-sticker-'));
