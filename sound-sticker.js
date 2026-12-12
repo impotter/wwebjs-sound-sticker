@@ -18,8 +18,7 @@ const { MessageMedia } = require('whatsapp-web.js');
 
 const page = require('./lib/page');
 const { log } = require('./lib/logger');
-const { probeVideo } = require('./lib/media/probe');
-const { inspectAudio } = require('./lib/media/probe');
+const { probeVideo, inspectAudio } = require('./lib/media/probe');
 const { convertToSticker } = require('./lib/media/sticker');
 const { extractAudio, computeWaveform } = require('./lib/media/audio');
 const { parseWebp } = require('./lib/media/webp');
@@ -32,7 +31,13 @@ const DEFAULTS = Object.freeze({
     maxFrames: 250,
     maxStickerBytes: 500 * 1024,
     audioKbps: 32,
-    audioLeadMs: 100
+    audioLeadMs: 100,
+    /** How the video is made 1:1: 'crop' (centre crop, fills the square) or 'pad' (transparent borders). */
+    fit: 'crop',
+    /** Highest sticker frame rate. Frame rates are even divisions of the video's own frame rate. */
+    maxFps: 30,
+    /** 'smooth': more frames, softer picture. 'sharp': sharper picture, fewer frames. */
+    prefer: 'smooth'
 });
 
 /** Sticker length: the whole video, capped at `maxSeconds`. */
@@ -41,7 +46,7 @@ function clipDuration(probed, maxSeconds) {
 }
 
 /**
- * Turns a video into a WebP sticker and an Ogg/Opus track of exactly the same length.
+ * Turns a video into a square (1:1, 512x512) WebP sticker and an Ogg/Opus track of exactly the same length.
  *
  * @param {string} videoPath Input video (must have an audio track).
  * @param {string} workDir Existing folder where `sticker.webp` and `audio.ogg` are written.
@@ -58,7 +63,10 @@ async function buildSoundSticker(videoPath, workDir, options = {}) {
 
     const duration = clipDuration(info.duration, cfg.maxSeconds);
     await Promise.all([
-        convertToSticker(videoPath, webpPath, duration, { maxBytes: cfg.maxStickerBytes, maxFrames: cfg.maxFrames }),
+        convertToSticker(videoPath, webpPath, duration, {
+            maxBytes: cfg.maxStickerBytes, maxFrames: cfg.maxFrames, fit: cfg.fit,
+            sourceFps: info.fps, maxFps: cfg.maxFps, prefer: cfg.prefer
+        }),
         extractAudio(videoPath, oggPath, duration, { kbps: cfg.audioKbps, leadMs: cfg.audioLeadMs })
     ]);
 

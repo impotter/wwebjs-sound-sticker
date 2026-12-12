@@ -40,7 +40,7 @@ npm install
 
 ```bash
 node probe.js        # logs in (QR), writes probe-report.json, sends nothing
-node bot.example.js # send a video with sound and the caption !a to the linked account
+node bot.example.js  # send a video with sound and the caption !a to the linked account
 ```
 
 In your own bot:
@@ -54,6 +54,20 @@ const { audioEmbedded } = await sendSoundSticker(client, chatId, made);  // uplo
 
 `sendSoundSticker` accepts `{ quotedMessageId }` as the last argument. Only one sound sticker is sent at a time
 (calls are queued), because the hook is armed globally while a sticker is in flight.
+
+### Options
+
+`buildSoundSticker(video, workDir, options)` accepts:
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `fit` | `'crop'` | How the video is made 1:1 (512×512). `'crop'` cuts the centre to a square that fills the sticker; `'pad'` keeps the whole picture with transparent borders. |
+| `prefer` | `'smooth'` | `'smooth'` keeps more frames at the cost of sharpness; `'sharp'` gives a sharper picture at a lower frame rate. |
+| `maxFps` | `30` | Highest sticker frame rate. Frame rates are always even divisions of the video's own rate (30 fps → 30, 15, 10, 7.5, …) so motion stays regular. |
+| `maxSeconds` | `25` | Longest clip kept. Shorter clips get higher frame rates within the 500 KB limit. |
+| `maxFrames` | `250` | Upper bound for frames per sticker (long stickers stutter on phones). |
+| `maxStickerBytes` | `512000` | WhatsApp's sticker size limit. |
+| `audioKbps` | `32` | Opus bitrate. |
 
 ## Status
 

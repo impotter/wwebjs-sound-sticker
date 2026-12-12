@@ -1,6 +1,6 @@
 {
   "name": "wwebjs-sound-sticker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Sound stickers (animated sticker + embedded audio) for whatsapp-web.js. Experimental.",
   "keywords": [
     "whatsapp",

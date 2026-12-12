@@ -53,6 +53,20 @@ const { audioEmbedded } = await sendSoundSticker(client, chatId, made);  // uplo
 `sendSoundSticker` menerima `{ quotedMessageId }` sebagai argumen terakhir. Stiker bersuara dikirim satu per satu
 (panggilan diantrekan) karena hook diaktifkan secara global selama satu stiker dikirim.
 
+### Opsi
+
+`buildSoundSticker(video, workDir, options)` menerima:
+
+| Opsi | Bawaan | Arti |
+| --- | --- | --- |
+| `fit` | `'crop'` | Cara video dibuat 1:1 (512×512). `'crop'` memotong bagian tengah menjadi persegi penuh; `'pad'` mempertahankan seluruh gambar dengan pinggiran transparan. |
+| `prefer` | `'smooth'` | `'smooth'` mendahulukan jumlah frame (gambar sedikit lebih lembut); `'sharp'` gambar lebih tajam dengan fps lebih rendah. |
+| `maxFps` | `30` | Frame rate tertinggi. Fps selalu hasil bagi rata dari fps video asli (30 fps → 30, 15, 10, 7.5, …) agar gerakan tidak patah-patah. |
+| `maxSeconds` | `25` | Durasi maksimum. Klip lebih pendek mendapat fps lebih tinggi dalam batas 500 KB. |
+| `maxFrames` | `250` | Batas jumlah frame per stiker (stiker terlalu panjang tersendat di HP). |
+| `maxStickerBytes` | `512000` | Batas ukuran stiker WhatsApp. |
+| `audioKbps` | `32` | Bitrate Opus. |
+
 ## Status
 
 | Tahap | Keadaan |
